@@ -10,7 +10,6 @@
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fefce8 100%);
-      --card-bg: #ffffff;
       --primary: #0284c7;
       --success: #16a34a;
       --success-glow: rgba(22, 163, 74, 0.35);
@@ -43,7 +42,7 @@
 
     .screen {
       width: 100%;
-      max-width: 1100px;
+      max-width: 1120px;
       min-height: 100dvh;
       padding: 16px;
       display: none;
@@ -58,12 +57,12 @@
     }
 
     .start-card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       border-radius: 36px;
       padding: 36px 28px;
       box-shadow: var(--shadow-lg);
       text-align: center;
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
       border: 4px solid #bae6fd;
     }
@@ -72,4 +71,791 @@
       display: flex;
       justify-content: center;
       gap: 16px;
-      margin-bottom:
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .start-preview-row img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 24px;
+      border: 4px solid #e0f2fe;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+      background: #f8fafc;
+    }
+
+    .btn-start {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 20px 56px;
+      font-size: 2rem;
+      font-weight: 900;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(22, 163, 74, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-start:active {
+      transform: scale(0.95);
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 14px;
+      gap: 12px;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      background: #0284c7;
+      transform: scale(1.25);
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.2);
+    }
+
+    .dot.done {
+      background: #16a34a;
+    }
+
+    .icon-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3px solid #bae6fd;
+      background: #ffffff;
+      color: #0284c7;
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.speaking {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      animation: pulse-ring 1.2s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.45); }
+      70% { box-shadow: 0 0 0 14px rgba(2, 132, 199, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+    }
+
+    .prompt-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .target-card {
+      background: #ffffff;
+      border-radius: 34px;
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      border: 6px solid #38bdf8;
+      width: 340px;
+      height: 260px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .target-card:active {
+      transform: scale(0.97);
+    }
+
+    .target-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 24px;
+      display: block;
+      background: #f8fafc;
+    }
+
+    .speaker-badge {
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: white;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .options-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      padding: 8px;
+    }
+
+    .option-card {
+      background: #ffffff;
+      border-radius: 32px;
+      padding: 12px;
+      border: 6px solid #e2e8f0;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      aspect-ratio: 4 / 3;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-card:hover {
+      transform: translateY(-4px);
+      border-color: #7dd3fc;
+    }
+
+    .option-card:active {
+      transform: scale(0.96);
+    }
+
+    .option-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 22px;
+      display: block;
+      pointer-events: none;
+      background: #f8fafc;
+    }
+
+    .option-card.correct {
+      border-color: var(--success);
+      box-shadow: 0 0 0 8px var(--success-glow), var(--shadow-lg);
+      transform: scale(1.04);
+      z-index: 5;
+    }
+
+    .option-card.wrong {
+      border-color: var(--warning);
+      animation: gentle-shake 0.45s ease;
+    }
+
+    @keyframes gentle-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .star-particle {
+      position: absolute;
+      font-size: 2.9rem;
+      animation: fly-star 1.4s ease-out forwards;
+    }
+
+    @keyframes fly-star {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(220deg);
+      }
+    }
+
+    .end-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 36px;
+      padding: 38px 28px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      max-width: 620px;
+      width: 100%;
+      border: 6px solid #fde047;
+    }
+
+    .trophy-icon {
+      font-size: 5rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: bounce-trophy 1.5s infinite ease-in-out;
+    }
+
+    @keyframes bounce-trophy {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .end-title {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #16a34a;
+      margin: 0 0 18px;
+    }
+
+    .credit-box {
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin: 18px 0 26px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0369a1;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 768px) {
+      .target-card {
+        width: 270px;
+        height: 205px;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+        max-width: 350px;
+        gap: 14px;
+      }
+      .option-card {
+        aspect-ratio: 16 / 10;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- طبقة النجوم المتحركة عند الإجابة الصحيحة -->
+  <div class="stars-layer" id="starsLayer"></div>
+
+  <!-- شاشة البداية -->
+  <section class="screen active" id="startScreen">
+    <div class="start-card">
+      <div class="start-preview-row">
+        <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=600&q=85"
+             data-fallback="https://images.pexels.com/photos/128756/pexels-photo-128756.jpeg?auto=compress&cs=tinysrgb&w=600"
+             alt="">
+        <img src="https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=crop&w=600&q=85"
+             data-fallback="https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=600&q=85"
+             alt="">
+        <img src="https://images.unsplash.com/photo-1598113972215-96c018fb1a0b?auto=format&fit=crop&w=600&q=85"
+             data-fallback="https://images.pexels.com/photos/163036/camel-desert-sand-dunes-163036.jpeg?auto=compress&cs=tinysrgb&w=600"
+             alt="">
+      </div>
+      <button class="btn-start" id="startBtn" aria-label="ابدأ">
+        <span>▶</span>
+        <span>ابدأ</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- شاشة اللعب التفاعلي -->
+  <section class="screen" id="gameScreen">
+    <div class="top-bar">
+      <div class="progress-dots" id="progressDots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <button class="icon-btn" id="repeatAudioBtn" title="إعادة الصوت" aria-label="إعادة الصوت">🔊</button>
+    </div>
+
+    <div class="prompt-stage">
+      <div class="target-card" id="targetCard" role="button" tabindex="0" aria-label="استمع للسؤال">
+        <img id="targetImage" src="" alt="">
+        <div class="speaker-badge">🔊</div>
+      </div>
+    </div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+  </section>
+
+  <!-- شاشة النهاية -->
+  <section class="screen" id="endScreen">
+    <div class="end-card">
+      <div class="trophy-icon">🏆</div>
+      <h1 class="end-title">أحسنتِ! ممتازة!</h1>
+      <div class="credit-box">
+        صممت اللعبة من قبل المعلمة:<br>
+        وجدان عبدالرحمن الزهراني
+      </div>
+      <button class="btn-start" id="restartBtn">
+        <span>🔄</span>
+        <span>العب مرة أخرى</span>
+      </button>
+    </div>
+  </section>
+
+  <script>
+    // صورة احتياطية مولدة محلياً لضمان عدم ظهور صورة مكسورة مهما كانت حالة الشبكة
+    function createFallbackDataUri(bgStart, bgEnd, accentColor) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bgStart}"/>
+            <stop offset="100%" stop-color="${bgEnd}"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="450" rx="28" fill="url(#g)"/>
+        <circle cx="300" cy="225" r="95" fill="${accentColor}" opacity="0.22"/>
+        <circle cx="300" cy="225" r="55" fill="${accentColor}" opacity="0.45"/>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const FALLBACK_WATER = createFallbackDataUri('#e0f2fe', '#0284c7', '#0369a1');
+    const FALLBACK_FARM = createFallbackDataUri('#ecfdf5', '#16a34a', '#15803d');
+    const FALLBACK_DESERT = createFallbackDataUri('#fef9c3', '#d97706', '#b45309');
+
+    // ربط الصور الاحتياطية لأي عنصر صورة لضمان التحميل الموثوق
+    function attachImageWithFallback(imgElement, primarySrc, secondarySrc, localFallbackSrc) {
+      let stage = 0;
+      imgElement.onerror = function () {
+        stage += 1;
+        if (stage === 1 && secondarySrc && imgElement.src !== secondarySrc) {
+          imgElement.src = secondarySrc;
+        } else if (stage === 2 && localFallbackSrc && imgElement.src !== localFallbackSrc) {
+          imgElement.src = localFallbackSrc;
+        } else {
+          imgElement.onerror = null;
+        }
+      };
+      imgElement.src = primarySrc;
+    }
+
+    // الأسئلة الثلاثة المستقلة والصور الواقعية الواضحة
+    const QUESTIONS = [
+      {
+        id: 'fish',
+        questionText: 'أين تعيش السمكة؟',
+        factText: 'تعيش السمكة في الماء.',
+        targetImg: 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=900&q=85',
+        targetFallback: 'https://images.pexels.com/photos/128756/pexels-photo-128756.jpeg?auto=compress&cs=tinysrgb&w=900',
+        localFallback: FALLBACK_WATER,
+        options: [
+          {
+            id: 'fish_water',
+            isCorrect: true,
+            img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.pexels.com/photos/213399/pexels-photo-213399.jpeg?auto=compress&cs=tinysrgb&w=900',
+            localFallback: FALLBACK_WATER
+          },
+          {
+            id: 'cow_farm',
+            isCorrect: false,
+            img: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.pexels.com/photos/422218/pexels-photo-422218.jpeg?auto=compress&cs=tinysrgb&w=900',
+            localFallback: FALLBACK_FARM
+          },
+          {
+            id: 'camel_desert',
+            isCorrect: false,
+            img: 'https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=85',
+            localFallback: FALLBACK_DESERT
+          }
+        ]
+      },
+      {
+        id: 'cow',
+        questionText: 'أين تعيش البقرة؟',
+        factText: 'تعيش البقرة في المزرعة.',
+        targetImg: 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=crop&w=900&q=85',
+        targetFallback: 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=900&q=85',
+        localFallback: FALLBACK_FARM,
+        options: [
+          {
+            id: 'cow_farm',
+            isCorrect: true,
+            img: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.pexels.com/photos/422218/pexels-photo-422218.jpeg?auto=compress&cs=tinysrgb&w=900',
+            localFallback: FALLBACK_FARM
+          },
+          {
+            id: 'fish_water',
+            isCorrect: false,
+            img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.pexels.com/photos/213399/pexels-photo-213399.jpeg?auto=compress&cs=tinysrgb&w=900',
+            localFallback: FALLBACK_WATER
+          },
+          {
+            id: 'camel_desert',
+            isCorrect: false,
+            img: 'https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=85',
+            localFallback: FALLBACK_DESERT
+          }
+        ]
+      },
+      {
+        id: 'camel',
+        questionText: 'أين يعيش الجمل؟',
+        factText: 'يعيش الجمل في الصحراء.',
+        targetImg: 'https://images.unsplash.com/photo-1598113972215-96c018fb1a0b?auto=format&fit=crop&w=900&q=85',
+        targetFallback: 'https://images.pexels.com/photos/163036/camel-desert-sand-dunes-163036.jpeg?auto=compress&cs=tinysrgb&w=900',
+        localFallback: FALLBACK_DESERT,
+        options: [
+          {
+            id: 'camel_desert',
+            isCorrect: true,
+            img: 'https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=85',
+            localFallback: FALLBACK_DESERT
+          },
+          {
+            id: 'fish_water',
+            isCorrect: false,
+            img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.pexels.com/photos/213399/pexels-photo-213399.jpeg?auto=compress&cs=tinysrgb&w=900',
+            localFallback: FALLBACK_WATER
+          },
+          {
+            id: 'cow_farm',
+            isCorrect: false,
+            img: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=900&q=85',
+            fallback: 'https://images.pexels.com/photos/422218/pexels-photo-422218.jpeg?auto=compress&cs=tinysrgb&w=900',
+            localFallback: FALLBACK_FARM
+          }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let isLocked = false;
+    let activeUtterance = null;
+    let audioCtx = null;
+
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const endScreen = document.getElementById('endScreen');
+    const targetImage = document.getElementById('targetImage');
+    const optionsGrid = document.getElementById('optionsGrid');
+    const progressDots = document.getElementById('progressDots').children;
+    const repeatAudioBtn = document.getElementById('repeatAudioBtn');
+    const targetCard = document.getElementById('targetCard');
+
+    // تفعيل صور شاشة البداية مع الاحتياط
+    document.querySelectorAll('.start-preview-row img').forEach((img, idx) => {
+      const fallbacks = [FALLBACK_WATER, FALLBACK_FARM, FALLBACK_DESERT];
+      attachImageWithFallback(img, img.src, img.dataset.fallback, fallbacks[idx] || FALLBACK_WATER);
+    });
+
+    // نطق عربي بطيء وواضح
+    function speakText(text, onEndedCallback) {
+      if (!('speechSynthesis' in window)) {
+        repeatAudioBtn.classList.remove('speaking');
+        if (onEndedCallback) setTimeout(onEndedCallback, 1200);
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+
+      repeatAudioBtn.classList.add('speaking');
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      activeUtterance = utterance;
+      utterance.lang = 'ar-SA';
+      utterance.rate = 0.72;
+      utterance.pitch = 1.12;
+      utterance.volume = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const arabicVoice =
+        voices.find(v => v.lang.toLowerCase().startsWith('ar') && /google|natural|laila|mariam|salma|hoda|zira|fatima/i.test(v.name)) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('ar'));
+
+      if (arabicVoice) {
+        utterance.voice = arabicVoice;
+      }
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        repeatAudioBtn.classList.remove('speaking');
+        if (onEndedCallback) onEndedCallback();
+      };
+
+      const guardTimer = setTimeout(done, Math.max(2500, text.length * 160));
+
+      utterance.onend = () => {
+        clearTimeout(guardTimer);
+        done();
+      };
+
+      utterance.onerror = () => {
+        clearTimeout(guardTimer);
+        done();
+      };
+
+      try {
+        window.speechSynthesis.speak(utterance);
+      } catch (e) {
+        clearTimeout(guardTimer);
+        done();
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    // صوت تصفيق ونغمة تشجيع لطيفة عبر Web Audio API
+    function playApplauseSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.46);
+        });
+
+        for (let i = 0; i < 12; i++) {
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.08);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let j = 0; j < bufferSize; j++) {
+            data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (audioCtx.sampleRate * 0.02));
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1150;
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.22, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.075);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(now + i * 0.11);
+        }
+      } catch (e) {}
+    }
+
+    // نجوم متحركة عند الإجابة الصحيحة
+    function spawnStars(originElement) {
+      const layer = document.getElementById('starsLayer');
+      const rect = originElement ? originElement.getBoundingClientRect() : {
+        left: window.innerWidth / 2,
+        top: window.innerHeight / 2,
+        width: 40,
+        height: 40
+      };
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const symbols = ['⭐', '🌟', '✨'];
+
+      for (let i = 0; i < 18; i++) {
+        const star = document.createElement('div');
+        star.className = 'star-particle';
+        star.textContent = symbols[i % symbols.length];
+        star.style.left = centerX + 'px';
+        star.style.top = centerY + 'px';
+
+        const angle = (Math.PI * 2 * i) / 18;
+        const dist = 120 + Math.random() * 180;
+        star.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        star.style.setProperty('--ty', Math.sin(angle) * dist - 60 + 'px');
+
+        layer.appendChild(star);
+        setTimeout(() => {
+          if (star.parentNode) star.parentNode.removeChild(star);
+        }, 1450);
+      }
+    }
+
+    function showScreen(screen) {
+      [startScreen, gameScreen, endScreen].forEach(s => s.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    function renderQuestion(index) {
+      isLocked = false;
+      const q = QUESTIONS[index];
+
+      Array.from(progressDots).forEach((dot, idx) => {
+        dot.classList.remove('active', 'done');
+        if (idx < index) dot.classList.add('done');
+        if (idx === index) dot.classList.add('active');
+      });
+
+      attachImageWithFallback(targetImage, q.targetImg, q.targetFallback, q.localFallback);
+      optionsGrid.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const card = document.createElement('div');
+        card.className = 'option-card';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', 'خيار صورة');
+
+        const img = document.createElement('img');
+        img.alt = '';
+        attachImageWithFallback(img, opt.img, opt.fallback, opt.localFallback);
+        card.appendChild(img);
+
+        card.addEventListener('click', () => handleOptionSelect(opt, card, q));
+        optionsGrid.appendChild(card);
+      });
+
+      setTimeout(() => {
+        speakText(q.questionText);
+      }, 250);
+    }
+
+    function handleOptionSelect(option, cardElement, question) {
+      if (isLocked) return;
+
+      if (option.isCorrect) {
+        isLocked = true;
+        cardElement.classList.add('correct');
+        spawnStars(cardElement);
+        playApplauseSound();
+
+        speakText('أحسنتِ! ممتازة!', () => {
+          speakText(question.factText, () => {
+            setTimeout(() => {
+              currentIndex++;
+              if (currentIndex < QUESTIONS.length) {
+                renderQuestion(currentIndex);
+              } else {
+                showScreen(endScreen);
+                spawnStars(null);
+                playApplauseSound();
+              }
+            }, 500);
+          });
+        });
+      } else {
+        cardElement.classList.remove('wrong');
+        void cardElement.offsetWidth;
+        cardElement.classList.add('wrong');
+
+        speakText('حاولي مرة أخرى', () => {
+          setTimeout(() => {
+            speakText(question.questionText);
+          }, 250);
+        });
+      }
+    }
+
+    function unlockAudioOnUserGesture() {
+      if (!audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {}
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if ('speechSynthesis' in window) {
+        try {
+          const unlock = new SpeechSynthesisUtterance(' ');
+          unlock.volume = 0.01;
+          window.speechSynthesis.speak(unlock);
+        } catch (e) {}
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      unlockAudioOnUserGesture();
+      currentIndex = 0;
+      showScreen(gameScreen);
+      renderQuestion(0);
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      unlockAudioOnUserGesture();
+      currentIndex = 0;
+      showScreen(gameScreen);
+      renderQuestion(0);
+    });
+
+    repeatAudioBtn.addEventListener('click', () => {
+      const q = QUESTIONS[currentIndex];
+      if (q && !isLocked) speakText(q.questionText);
+    });
+
+    targetCard.addEventListener('click', () => {
+      const q = QUESTIONS[currentIndex];
+      if (q && !isLocked) speakText(q.questionText);
+    });
+  </script>
+</body>
+</html>
