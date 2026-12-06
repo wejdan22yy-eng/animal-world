@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أين تعيش الحيوانات؟</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* إعدادات الخط والألوان الهادئة المريحة للنظر */
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #f4f7f5 50%, #fdf2f8 100%);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+
+        /* حركات هادئة ومبهجة */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        @keyframes starPop {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            60% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0.8) translateY(-120px) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+            70% { box-shadow: 0 0 0 22px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        @keyframes speakerWave {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @keyframes barBounce {
+            0%, 100% { height: 8px; }
+            50% { height: 24px; }
+        }
+
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        .animate-shake {
+            animation: gentleShake 0.5s ease-in-out;
+        }
+
+        .correct-glow {
+            border-color: #22c55e !important;
+            border-width: 8px !important;
+            animation: pulseRing 1.5s infinite;
+            transform: scale(1.03);
+        }
+
+        .speaking-active {
+            animation: speakerWave 1.2s ease-in-out infinite;
+            background-color: #fce7f3 !important;
+            border-color: #f472b6 !important;
+        }
+
+        .wave-bar {
+            width: 5px;
+            height: 8px;
+            background-color: #0284c7;
+            border-radius: 9999px;
+            transition: height 0.2s ease;
+        }
+
+        .is-speaking .wave-bar {
+            animation: barBounce 0.6s ease-in-out infinite;
+        }
+
+        .star-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            animation: starPop 1.8s ease-out forwards;
+        }
+
+        /* تصميم البطاقات لضمان سهولة اللمس ووضوح الصور */
+        .choice-card {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .choice-card:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col justify-between text-slate-700 relative">
+
+    <!-- لمسات زخرفية هادئة جداً في الزوايا مستوحاة من الطبيعة (زهور وردية ونحل لطيف دون تشتيت) -->
+    <div class="fixed top-3 right-3 opacity-60 pointer-events-none z-0 animate-float" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="8" fill="#FDE047"/>
+            <circle cx="32" cy="18" r="9" fill="#FBCFE8" opacity="0.85"/>
+            <circle cx="32" cy="46" r="9" fill="#FBCFE8" opacity="0.85"/>
+            <circle cx="18" cy="32" r="9" fill="#FBCFE8" opacity="0.85"/>
+            <circle cx="46" cy="32" r="9" fill="#FBCFE8" opacity="0.85"/>
+        </svg>
+    </div>
+    <div class="fixed top-3 left-3 opacity-65 pointer-events-none z-0 animate-float" style="animation-delay: 1.5s;" aria-hidden="true">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+            <!-- نحلة لطيفة مبسطة -->
+            <ellipse cx="26" cy="22" rx="8" ry="11" fill="#E0F2FE" opacity="0.9"/>
+            <ellipse cx="38" cy="22" rx="8" ry="11" fill="#E0F2FE" opacity="0.9"/>
+            <ellipse cx="32" cy="36" rx="14" ry="10" fill="#FDE047"/>
+            <path d="M25 27V45M32 26V46M39 27V45" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="22" cy="34" r="2" fill="#451A03"/>
+        </svg>
+    </div>
+
+    <!-- الشريط العلوي البسيط (يظهر أثناء اللعب فقط) -->
+    <header id="game-header" class="hidden w-full max-w-6xl mx-auto pt-3 px-4 z-10 flex items-center justify-between">
+        <!-- مؤشر التقدم البصري (3 نجوم/دوائر بدون أرقام أو نصوص) -->
+        <div class="flex items-center gap-3 bg-white/90 backdrop-blur-sm px-5 py-2.5 rounded-full shadow-sm border border-pink-100">
+            <span id="dot-0" class="w-5 h-5 rounded-full bg-slate-200 transition-all duration-300"></span>
+            <span id="dot-1" class="w-5 h-5 rounded-full bg-slate-200 transition-all duration-300"></span>
+            <span id="dot-2" class="w-5 h-5 rounded-full bg-slate-200 transition-all duration-300"></span>
+        </div>
+
+        <!-- شريط موجات صوتية بصري ينبض أثناء نطق السؤال -->
+        <div id="audio-wave-indicator" class="flex items-center justify-center gap-1.5 bg-white/90 backdrop-blur-sm px-5 py-3 rounded-full shadow-sm border border-sky-100 h-12" aria-hidden="true">
+            <span class="wave-bar" style="animation-delay: 0.0s;"></span>
+            <span class="wave-bar" style="animation-delay: 0.15s;"></span>
+            <span class="wave-bar" style="animation-delay: 0.3s;"></span>
+            <span class="wave-bar" style="animation-delay: 0.15s;"></span>
+            <span class="wave-bar" style="animation-delay: 0.0s;"></span>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 flex flex-col items-center justify-center w-full max-w-7xl mx-auto px-3 sm:px-6 py-2 z-10">
+
+        <!-- 1. شاشة البداية -->
+        <section id="start-screen" class="flex flex-col items-center justify-center text-center w-full max-w-2xl bg-white/90 backdrop-blur-md rounded-[2.5rem] p-8 sm:p-12 shadow-lg border-2 border-pink-100">
+            <!-- أيقونة بصرية معبرة عن الحيوانات والطبيعة -->
+            <div class="flex items-center justify-center gap-4 mb-6">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden shadow-md border-4 border-sky-200">
+                    <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=500&q=85" alt="" class="w-full h-full object-cover">
+                </div>
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden shadow-md border-4 border-emerald-200">
+                    <img src="https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=crop&w=500&q=85" alt="" class="w-full h-full object-cover">
+                </div>
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden shadow-md border-4 border-amber-200">
+                    <img src="https://images.unsplash.com/photo-1598113972215-96c018fb1a0b?auto=format&fit=crop&w=500&q=85" alt="" class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-800 mb-8 tracking-wide">
+                أين تعيش الحيوانات؟
+            </h1>
+
+            <!-- زر تشغيل كبير جداً وواضح بالرمز فقط لبدء اللعبة وتفعيل الصوت -->
+            <button id="start-btn" onclick="startGame()" aria-label="ابدأ اللعبة"
+                class="group relative flex items-center justify-center w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-xl border-8 border-emerald-100 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+                <svg class="w-20 h-20 sm:w-24 sm:h-24 translate-x-[-4px]" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+            </button>
+
+            <p class="mt-8 bg-pink-50/90 px-6 py-2 rounded-full text-sm sm:text-base font-bold text-slate-600 border border-pink-100">
+                إعداد وتصميم المعلمة/ وجدان عبدالرحمن الزهراني
+            </p>
+        </section>
+
+        <!-- 2. شاشة اللعب التفاعلية (صور وصوت فقط - خالية تماماً من أي كلمات) -->
+        <section id="play-screen" class="hidden w-full flex-col items-center justify-center gap-5 sm:gap-7">
+            
+            <!-- بطاقة الحيوان المستهدف الكبيرة جداً في الأعلى + زر سماعة كبير جداً بجانبها -->
+            <div class="flex items-center justify-center gap-4 sm:gap-7 w-full">
+                <div id="target-animal-box" onclick="replayCurrentPrompt()"
+                    class="relative w-64 h-48 sm:w-80 sm:h-60 md:w-96 md:h-64 rounded-[2.25rem] bg-white p-2.5 sm:p-3 shadow-xl border-4 border-pink-200 cursor-pointer transition-all hover:scale-[1.02]">
+                    <img id="target-animal-img" src="" alt="" class="w-full h-full object-cover rounded-[1.75rem]">
+                </div>
+
+                <!-- زر سماعة كبير جداً (80px×80px) لإعادة نطق السؤال بلمسة واحدة -->
+                <button id="replay-audio-btn" onclick="replayCurrentPrompt()" aria-label="إعادة سماع السؤال"
+                    class="flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white shadow-xl border-4 border-sky-300 text-sky-600 hover:bg-sky-50 active:scale-95 transition-all shrink-0 cursor-pointer">
+                    <svg class="w-11 h-11 sm:w-12 sm:h-12" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 3 بطاقات صور واقعية كبيرة جداً بجانب بعضها للاختيار (بدون أي نص مكتوب إطلاقاً) -->
+            <div id="choices-grid" class="grid grid-cols-3 gap-3 sm:gap-6 md:gap-8 w-full max-w-7xl px-1">
+                <!-- يتم توليد البطاقات الثلاث برمجياً بالصور الواقعية فقط -->
+            </div>
+
+        </section>
+
+        <!-- 3. شاشة النهاية الاحتفالية -->
+        <section id="end-screen" class="hidden flex-col items-center justify-center text-center w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-[2.5rem] p-8 sm:p-12 shadow-xl border-4 border-amber-200">
+            <!-- نجوم احتفالية كبيرة -->
+            <div class="flex items-center justify-center gap-3 mb-6">
+                <svg class="w-16 h-16 sm:w-20 sm:h-20 text-amber-400 animate-bounce" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                <svg class="w-24 h-24 sm:w-28 sm:h-28 text-amber-400 animate-bounce" style="animation-delay: 0.15s;" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                <svg class="w-16 h-16 sm:w-20 sm:h-20 text-amber-400 animate-bounce" style="animation-delay: 0.3s;" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+            </div>
+
+            <!-- زر كبير لإعادة اللعب بالرمز فقط -->
+            <button onclick="restartGame()" aria-label="إعادة اللعب"
+                class="flex items-center justify-center w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-b from-sky-400 to-sky-600 text-white shadow-xl border-8 border-sky-100 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer mt-2">
+                <svg class="w-16 h-16 sm:w-20 sm:h-20" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+            </button>
+
+            <p class="mt-8 bg-amber-50/95 px-7 py-3 rounded-full text-base sm:text-xl font-extrabold text-slate-700 border-2 border-amber-200 shadow-sm">
+                صممت اللعبة من قبل المعلمة: وجدان عبدالرحمن الزهراني
+            </p>
+        </section>
+
+    </main>
+
+    <!-- التذييل السفلي يظهر خارج شاشة اللعب لتجنب التشتيت وإعطاء البطاقات أكبر مساحة -->
+    <footer id="main-footer" class="w-full py-2 px-4 text-center z-10 hidden">
+    </footer>
+
+    <script>
+        /**
+         * بيانات المراحل التعليمية الثلاث
+         * صور واقعية واضحة جداً وعالية الدقة للحيوانات وبيئاتها
+         */
+        const STAGES = [
+            {
+                id: 'fish',
+                // صورة سمكة واضحة ومقربة
+                targetImage: 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=900&q=85',
+                fallbackTarget: 'https://images.pexels.com/photos/128756/pexels-photo-128756.jpeg?auto=compress&cs=tinysrgb&w=900',
+                statement: 'تعيشُ السَّمَكَةُ في الماء.',
+                question: 'أَيْنَ تَعيشُ السَّمَكَةُ؟',
+                choices: [
+                    {
+                        id: 'fish_water',
+                        isCorrect: true,
+                        // 1. سمكة تسبح بوضوح داخل الماء الأزرق
+                        image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.pexels.com/photos/213399/pexels-photo-213399.jpeg?auto=compress&cs=tinysrgb&w=900'
+                    },
+                    {
+                        id: 'cow_farm',
+                        isCorrect: false,
+                        // 2. بقرة واضحة في مزرعة خضراء
+                        image: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.pexels.com/photos/422218/pexels-photo-422218.jpeg?auto=compress&cs=tinysrgb&w=900'
+                    },
+                    {
+                        id: 'camel_desert',
+                        isCorrect: false,
+                        // 3. صحراء رملية ذهبية واضحة مع جمل
+                        image: 'https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=85'
+                    }
+                ]
+            },
+            {
+                id: 'cow',
+                // صورة بقرة واضحة جداً ومقربة في مرعى أخضر
+                targetImage: 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=crop&w=900&q=85',
+                fallbackTarget: 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&w=900&q=85',
+                statement: 'تَعيشُ البَقَرَةُ في المَزْرَعَةِ.',
+                question: 'أَيْنَ تَعيشُ البَقَرَةُ؟',
+                choices: [
+                    {
+                        id: 'cow_farm',
+                        isCorrect: true,
+                        // 1. بقرة في المزرعة
+                        image: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.pexels.com/photos/422218/pexels-photo-422218.jpeg?auto=compress&cs=tinysrgb&w=900'
+                    },
+                    {
+                        id: 'fish_water',
+                        isCorrect: false,
+                        // 2. سمكة في الماء
+                        image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.pexels.com/photos/213399/pexels-photo-213399.jpeg?auto=compress&cs=tinysrgb&w=900'
+                    },
+                    {
+                        id: 'camel_desert',
+                        isCorrect: false,
+                        // 3. صحراء رملية ذهبية واضحة مع جمل
+                        image: 'https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=85'
+                    }
+                ]
+            },
+            {
+                id: 'camel',
+                // صورة جمل عربي واضح ومقرب
+                targetImage: 'https://images.unsplash.com/photo-1598113972215-96c018fb1a0b?auto=format&fit=crop&w=900&q=85',
+                fallbackTarget: 'https://images.pexels.com/photos/163036/camel-desert-sand-dunes-163036.jpeg?auto=compress&cs=tinysrgb&w=900',
+                statement: 'يَعيشُ الجَمَلُ في الصَّحْراءِ.',
+                question: 'أَيْنَ يَعيشُ الجَمَلُ؟',
+                choices: [
+                    {
+                        id: 'camel_desert',
+                        isCorrect: true,
+                        // 1. صحراء رملية ذهبية واضحة مع جمل
+                        image: 'https://images.unsplash.com/photo-1542401886-65d6c61db217?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=85'
+                    },
+                    {
+                        id: 'fish_water',
+                        isCorrect: false,
+                        // 2. سمكة في الماء
+                        image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.pexels.com/photos/213399/pexels-photo-213399.jpeg?auto=compress&cs=tinysrgb&w=900'
+                    },
+                    {
+                        id: 'cow_farm',
+                        isCorrect: false,
+                        // 3. بقرة في المزرعة
+                        image: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=900&q=85',
+                        fallback: 'https://images.pexels.com/photos/422218/pexels-photo-422218.jpeg?auto=compress&cs=tinysrgb&w=900'
+                    }
+                ]
+            }
+        ];
+
+        // متغيرات حالة اللعبة
+        let currentStageIndex = 0;
+        let isLocked = false; // منع النقر المتكرر أثناء التعزيز الصوتي
+        let pauseTimer = null;
+        let transitionTimer = null;
+        let keepAliveTimer = null;
+        let audioCtx = null;
+        let arabicFemaleVoice = null;
+        let fallbackAudioPlayer = null;
+        // الاحتفاظ بمرجع عالمي للكائن الصوتي لمنع حذفه من الذاكرة قبل انتهاء النطق
+        window.currentUtterance = null;
+
+        /**
+         * تهيئة محرك الصوت العربي (Web Speech API) واختيار أفضل صوت فتاة/امرأة عربية
+         */
+        function initSpeechVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
+
+            const arabicVoices = voices.filter(v =>
+                v.lang.toLowerCase().startsWith('ar') ||
+                v.lang.toLowerCase().includes('ar') ||
+                /arabic|عرب/i.test(v.name)
+            );
+
+            // قائمة أسماء الأصوات الأنثوية العربية الشائعة في أنظمة التشغيل والمتصفحات
+            const femaleKeywords = /laila|mariam|hoda|zira|fatima|amira|noor|salma|zeina|zariyah|rana|sara|layla|female|woman|girl|أنثى|فتاة|امرأة/i;
+
+            arabicFemaleVoice =
+                arabicVoices.find(v => femaleKeywords.test(v.name)) ||
+                arabicVoices.find(v => v.lang.toLowerCase() === 'ar-sa') ||
+                arabicVoices[0] ||
+                null;
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = initSpeechVoices;
+            initSpeechVoices();
+        }
+
+        /**
+         * إيقاف أي صوت جارٍ (سواء Web Speech API أو مشغل الصوت الاحتياطي)
+         */
+        function stopAllSpeech() {
+            if (keepAliveTimer) {
+                clearInterval(keepAliveTimer);
+                keepAliveTimer = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            if (fallbackAudioPlayer) {
+                try {
+                    fallbackAudioPlayer.pause();
+                    fallbackAudioPlayer.src = '';
+                } catch (e) {}
+                fallbackAudioPlayer = null;
+            }
+        }
+
+        /**
+         * آلية نطق احتياطية (Google Translate TTS) في حال عدم دعم العربية في المتصفح
+         */
+        function playTTSFallback(text, onFinish) {
+            try {
+                const cleanText = text.replace(/[\u064B-\u065F]/g, ''); // إزالة التشكيل لتحسين قراءة محرك TTS الاحتياطي
+                const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=${encodeURIComponent(cleanText)}`;
+                fallbackAudioPlayer = new Audio(url);
+                fallbackAudioPlayer.playbackRate = 0.85;
+                fallbackAudioPlayer.onended = onFinish;
+                fallbackAudioPlayer.onerror = () => {
+                    setTimeout(onFinish, 1800);
+                };
+                fallbackAudioPlayer.play().catch(() => {
+                    setTimeout(onFinish, 1800);
+                });
+            } catch (e) {
+                setTimeout(onFinish, 1800);
+            }
+        }
+
+        /**
+         * نغمة تنبيه صوتية هادئة عند بداية السؤال أو الخطأ اللطيف (Web Audio API)
+         */
+        function playGentleChime(type = 'prompt') {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+                const freqs = type === 'prompt' ? [440, 554.37] : [392, 349.23];
+
+                freqs.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.14);
+
+                    gain.gain.setValueAtTime(0.001, now + i * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.14 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.14);
+                    osc.stop(now + i * 0.14 + 0.38);
+                });
+            } catch (e) {
+                // تجاهل في حال عدم دعم الصوت
+            }
+        }
+
+        /**
+         * دالة نطق النص العربي بصوت فتاة/معلمة دافئ وبطيء وواضح جداً
+         */
+        function speakArabic(text, onEndCallback = null) {
+            stopAllSpeech();
+
+            const targetBox = document.getElementById('target-animal-box');
+            const replayBtn = document.getElementById('replay-audio-btn');
+            const waveIndicator = document.getElementById('audio-wave-indicator');
+
+            let callbackFired = false;
+            const finishSpeech = () => {
+                if (keepAliveTimer) {
+                    clearInterval(keepAliveTimer);
+                    keepAliveTimer = null;
+                }
+                if (targetBox) targetBox.classList.remove('speaking-active');
+                if (replayBtn) replayBtn.classList.remove('speaking-active');
+                if (waveIndicator) waveIndicator.classList.remove('is-speaking');
+
+                if (!callbackFired) {
+                    callbackFired = true;
+                    if (onEndCallback) onEndCallback();
+                }
+            };
+
+            const startVisualPulse = () => {
+                if (targetBox) targetBox.classList.add('speaking-active');
+                if (replayBtn) replayBtn.classList.add('speaking-active');
+                if (waveIndicator) waveIndicator.classList.add('is-speaking');
+            };
+
+            if (!('speechSynthesis' in window)) {
+                startVisualPulse();
+                playTTSFallback(text, finishSpeech);
+                return;
+            }
+
+            initSpeechVoices();
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            }
+
+            // مهلة قصيرة لضمان جاهزية محرك النطق بعد cancel()
+            setTimeout(() => {
+                const utterance = new SpeechSynthesisUtterance(text);
+                window.currentUtterance = utterance;
+
+                if (arabicFemaleVoice) {
+                    utterance.voice = arabicFemaleVoice;
+                }
+                utterance.lang = 'ar-SA';
+                utterance.rate = 0.72;  // سرعة بطيئة وواضحة جداً للطالبات
+                utterance.pitch = 1.15; // نبرة صوت فتاة/معلمة دافئة وواضحة
+                utterance.volume = 1.0;
+
+                const safetyDuration = Math.max(2800, text.length * 165);
+                const safetyTimeout = setTimeout(() => {
+                    if (!callbackFired) finishSpeech();
+                }, safetyDuration);
+
+                utterance.onstart = () => {
+                    startVisualPulse();
+                };
+
+                utterance.onend = () => {
+                    clearTimeout(safetyTimeout);
+                    finishSpeech();
+                };
+
+                utterance.onerror = () => {
+                    clearTimeout(safetyTimeout);
+                    // التبديل التلقائي للآلية الاحتياطية في حال تعذر نطق Web Speech API
+                    startVisualPulse();
+                    playTTSFallback(text, finishSpeech);
+                };
+
+                keepAliveTimer = setInterval(() => {
+                    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                        window.speechSynthesis.pause();
+                        window.speechSynthesis.resume();
+                    }
+                }, 4000);
+
+                window.speechSynthesis.speak(utterance);
+            }, 60);
+        }
+
+        /**
+         * توليد نجوم متحركة مبهجة تتطاير عند اختيار الإجابة الصحيحة أو في شاشة النهاية
+         */
+        function spawnCelebrationStars(sourceElement = null) {
+            const starColors = ['#FACC15', '#F472B6', '#38BDF8', '#4ADE80', '#FB923C'];
+            let originX = window.innerWidth / 2;
+            let originY = window.innerHeight / 2;
+
+            if (sourceElement) {
+                const rect = sourceElement.getBoundingClientRect();
+                originX = rect.left + rect.width / 2;
+                originY = rect.top + rect.height / 2;
+            }
+
+            for (let i = 0; i < 18; i++) {
+                const star = document.createElement('div');
+                star.className = 'star-particle';
+                const color = starColors[i % starColors.length];
+                const size = 28 + Math.floor(Math.random() * 24);
+                const offsetX = (Math.random() - 0.5) * 260;
+                const offsetY = (Math.random() - 0.5) * 180;
+
+                star.style.left = `${Math.max(20, Math.min(window.innerWidth - 50, originX + offsetX))}px`;
+                star.style.top = `${Math.max(20, Math.min(window.innerHeight - 50, originY + offsetY))}px`;
+                star.style.animationDelay = `${(i % 5) * 0.08}s`;
+
+                star.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                `;
+
+                document.body.appendChild(star);
+                setTimeout(() => {
+                    if (star.parentNode) star.parentNode.removeChild(star);
+                }, 1900);
+            }
+        }
+
+        /**
+         * توليد صوت تصفيق تشجيعي مبهج وموسيقى نجاح لطيفة باستخدام Web Audio API
+         */
+        function playCelebrationAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+
+                // 1. نغمة نجاح لطيفة (أكورديون/ماريمبا هادئ)
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.12 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.45);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.5);
+                });
+
+                // 2. محاكاة صوت تصفيق جماعي دافئ (نبضات ضوضاء مرشحة متعددة)
+                const clapCount = 16;
+                for (let i = 0; i < clapCount; i++) {
+                    const startTime = now + 0.15 + (i * 0.11) + (Math.random() * 0.04);
+                    createSingleClap(startTime);
+                }
+            } catch (e) {
+                console.warn('Web Audio API غير مدعوم أو مقيد:', e);
+            }
+        }
+
+        function createSingleClap(time) {
+            const bufferSize = audioCtx.sampleRate * 0.08;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.018));
+            }
+
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            // مرشح ترددات لجعل صوت التصفيق دافئاً وغير حاد
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1100 + Math.random() * 400;
+            filter.Q.value = 1.2;
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.22, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.075);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(time);
+        }
+
+        /**
+         * بدء اللعبة من شاشة البداية وتفعيل الصوت مباشرة ضمن نقرة المستخدم
+         */
+        function startGame() {
+            // 1. تفعيل سياق الصوت Web Audio API
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // 2. فك حظر SpeechSynthesis في المتصفحات (Chrome / Safari / Mobile) داخل حدث النقر المباشر
+            if ('speechSynthesis' in window) {
+                initSpeechVoices();
+                window.speechSynthesis.cancel();
+                const unlockUtterance = new SpeechSynthesisUtterance(' ');
+                unlockUtterance.lang = 'ar-SA';
+                unlockUtterance.volume = 0.01;
+                window.speechSynthesis.speak(unlockUtterance);
+            }
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-header').classList.remove('hidden');
+            document.getElementById('game-header').classList.add('flex');
+            document.getElementById('play-screen').classList.remove('hidden');
+            document.getElementById('play-screen').classList.add('flex');
+
+            currentStageIndex = 0;
+            loadStage(currentStageIndex);
+        }
+
+        /**
+         * إعادة تشغيل اللعبة بالكامل
+         */
+        function restartGame() {
+            clearTimers();
+            startGame();
+        }
+
+        function clearTimers() {
+            if (pauseTimer) clearTimeout(pauseTimer);
+            if (transitionTimer) clearTimeout(transitionTimer);
+            stopAllSpeech();
+        }
+
+        /**
+         * تحميل المرحلة الحالية وعرض صورها الكبيرة ونطق السؤال مباشرة بوضوح
+         */
+        function loadStage(index) {
+            clearTimers();
+            isLocked = false;
+
+            const stage = STAGES[index];
+
+            // تحديث مؤشر التقدم البصري العلوي
+            for (let i = 0; i < STAGES.length; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i < index) {
+                    dot.className = 'w-5 h-5 rounded-full bg-emerald-500 transition-all duration-300';
+                } else if (i === index) {
+                    dot.className = 'w-6 h-6 rounded-full bg-pink-400 ring-4 ring-pink-100 transition-all duration-300';
+                } else {
+                    dot.className = 'w-5 h-5 rounded-full bg-slate-200 transition-all duration-300';
+                }
+            }
+
+            // تحديث صورة الحيوان في الأعلى (بدون أي نص)
+            const targetImg = document.getElementById('target-animal-img');
+            targetImg.src = stage.targetImage;
+            targetImg.onerror = () => {
+                if (targetImg.src !== stage.fallbackTarget) {
+                    targetImg.src = stage.fallbackTarget;
+                }
+            };
+
+            // بناء بطاقات الاختيار الثلاث الكبيرة جداً بجانب بعضها (بدون أي كلمات)
+            const grid = document.getElementById('choices-grid');
+            grid.innerHTML = '';
+
+            stage.choices.forEach((choice) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'choice-card relative h-52 sm:h-72 md:h-80 lg:h-[340px] w-full bg-white rounded-[2.25rem] p-2.5 sm:p-3 shadow-xl border-4 border-slate-200 hover:border-sky-400 overflow-hidden cursor-pointer focus:outline-none';
+                card.setAttribute('aria-label', 'بطاقة اختيار صورة');
+
+                const img = document.createElement('img');
+                img.src = choice.image;
+                img.alt = '';
+                img.className = 'w-full h-full object-cover rounded-[1.75rem] pointer-events-none';
+                img.onerror = () => {
+                    if (img.src !== choice.fallback) {
+                        img.src = choice.fallback;
+                    }
+                };
+
+                card.appendChild(img);
+
+                // التفاعل باللمس أو النقر
+                card.addEventListener('click', () => handleChoiceSelection(card, choice, stage));
+                grid.appendChild(card);
+            });
+
+            // نطق السؤال مباشرة عند ظهور الحيوان بوضوح وبطء
+            speakStageSequence(stage);
+        }
+
+        function speakStageSequence(stage) {
+            clearTimers();
+            playGentleChime('prompt');
+            speakArabic(stage.question);
+        }
+
+        /**
+         * إعادة سماع صوت السؤال الحالي عند الضغط على زر السماعة أو صورة الحيوان
+         */
+        function replayCurrentPrompt() {
+            if (isLocked) return;
+            const stage = STAGES[currentStageIndex];
+            speakStageSequence(stage);
+        }
+
+        /**
+         * معالجة استجابة الطالبة عند لمس إحدى الصور الثلاث
+         */
+        function handleChoiceSelection(cardElement, choice, stage) {
+            if (isLocked) return;
+            clearTimers();
+
+            if (choice.isCorrect) {
+                // إجابة صحيحة
+                isLocked = true;
+                cardElement.classList.add('correct-glow');
+
+                // إطلاق النجوم المتحركة وصوت التصفيق التشجيعي
+                spawnCelebrationStars(cardElement);
+                playCelebrationAudio();
+
+                // نطق التعزيز الصوتي + الجملة التعليمية بوضوح وبطء ثم الانتقال التلقائي
+                setTimeout(() => {
+                    speakArabic(`أَحْسَنْتِ! مُمْتازَة! ${stage.statement}`, () => {
+                        transitionTimer = setTimeout(() => {
+                            nextStage();
+                        }, 1500);
+                    });
+                }, 600);
+
+            } else {
+                // إجابة خاطئة: نغمة هادئة واهتزاز لطيف بدون أصوات مزعجة
+                playGentleChime('retry');
+                cardElement.classList.remove('animate-shake');
+                void cardElement.offsetWidth; // إعادة تفعيل الحركة
+                cardElement.classList.add('animate-shake');
+                cardElement.style.borderColor = '#fbcfe8'; // إطار وردي هادئ جداً
+
+                // نطق لطيف وهادئ: "حاولي مرة أخرى" ثم إعادة السؤال
+                speakArabic('حاوِلي مَرَّةً أُخْرى.', () => {
+                    pauseTimer = setTimeout(() => {
+                        speakArabic(stage.question);
+                    }, 800);
+                });
+            }
+        }
+
+        /**
+         * الانتقال للمرحلة التالية أو شاشة النهاية الاحتفالية
+         */
+        function nextStage() {
+            currentStageIndex++;
+            if (currentStageIndex < STAGES.length) {
+                loadStage(currentStageIndex);
+            } else {
+                showEndScreen();
+            }
+        }
+
+        /**
+         * عرض شاشة النهاية الاحتفالية
+         */
+        function showEndScreen() {
+            clearTimers();
+            document.getElementById('game-header').classList.add('hidden');
+            document.getElementById('play-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('end-screen').classList.add('flex');
+
+            spawnCelebrationStars();
+            playCelebrationAudio();
+
+            setTimeout(() => {
+                speakArabic('أَحْسَنْتِ يا بَطَلَة! لَقَدْ أَتْمَمْتِ اللُّعْبَةَ بِنَجاحٍ!');
+            }, 850);
+        }
+    </script>
+</body>
+</html>
